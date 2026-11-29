@@ -1,0 +1,30 @@
+name: 每小时抓取 Steam 在线人数
+
+on:
+  schedule:
+    # 每小时第 15 分钟（UTC），和微博的 :05 错开
+    - cron: "15 * * * *"
+  workflow_dispatch: {}
+
+concurrency:
+  group: steam-players
+  cancel-in-progress: false
+
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 抓取并写入 Supabase
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+        run: python "scripts/01_抓取_在线人数.py"
