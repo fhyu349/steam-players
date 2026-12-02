@@ -1,9 +1,7 @@
-name: 每小时抓取 Steam 在线人数
+name: 每小时更新 Steam 游戏档案
 
 on:
-  schedule:
-    # 每小时第 15 分钟（UTC），和微博的 :05 错开
-    - cron: "15 * * * *"
+  # 只由 Supabase pg_cron 每小时 :20 触发；不用 GitHub schedule（实测延迟 8–16h）
   workflow_dispatch: {}
 
 concurrency:
@@ -23,8 +21,8 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: 抓取并写入 Supabase
+      - name: 更新 Steam 游戏档案
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
-        run: python "scripts/01_抓取_在线人数.py"
+        run: python "scripts/02_抓取_游戏档案.py"
